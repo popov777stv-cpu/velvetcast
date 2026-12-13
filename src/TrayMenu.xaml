@@ -1,0 +1,120 @@
+<Window x:Class="VelvetCast.TrayMenu"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="338" SizeToContent="Height" WindowStyle="None" AllowsTransparency="True"
+        Background="Transparent" ShowInTaskbar="False" Topmost="True" ResizeMode="NoResize"
+        WindowStartupLocation="Manual" FontFamily="Segoe UI Variable, Segoe UI" FontSize="13">
+  <Window.Resources>
+    <SolidColorBrush x:Key="Primary" Color="#FFF5FBF8"/>
+    <SolidColorBrush x:Key="Muted" Color="#FFAFC5BB"/>
+    <SolidColorBrush x:Key="Mint" Color="#FFA7F9C6"/>
+    <Style x:Key="Row" TargetType="Button">
+      <Setter Property="Foreground" Value="{StaticResource Primary}"/>
+      <Setter Property="Padding" Value="10,7"/>
+      <Setter Property="Margin" Value="0,2"/>
+      <Setter Property="MinHeight" Value="34"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Glass" Background="{TemplateBinding Background}" BorderThickness="1"
+                    BorderBrush="Transparent" CornerRadius="11" Padding="{TemplateBinding Padding}"
+                    SnapsToDevicePixels="True">
+              <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Glass" Property="BorderBrush" Value="#64C5FAE0"/>
+                <Setter TargetName="Glass" Property="Background">
+                  <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                      <GradientStop Offset="0" Color="#55D6FFE6"/>
+                      <GradientStop Offset=".35" Color="#2588C6A9"/>
+                      <GradientStop Offset="1" Color="#37448073"/>
+                    </LinearGradientBrush>
+                  </Setter.Value>
+                </Setter>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Glass" Property="Background" Value="#598BB8A3"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Glass" Property="BorderBrush" Value="{StaticResource Mint}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{StaticResource Primary}"/>
+    </Style>
+  </Window.Resources>
+  <Border Margin="12" Padding="15" CornerRadius="24" BorderThickness="1">
+    <Border.Effect>
+      <DropShadowEffect Color="#071313" BlurRadius="22" ShadowDepth="4" Opacity=".62"/>
+    </Border.Effect>
+    <Border.BorderBrush>
+      <LinearGradientBrush StartPoint="0,0" EndPoint="0.85,1">
+        <GradientStop Offset="0" Color="#A7D7F7E5"/>
+        <GradientStop Offset=".44" Color="#4D7FAD9A"/>
+        <GradientStop Offset="1" Color="#607DBBAD"/>
+      </LinearGradientBrush>
+    </Border.BorderBrush>
+    <Border.Background>
+      <LinearGradientBrush StartPoint="0,0" EndPoint="0.9,1">
+        <GradientStop Offset="0" Color="#F1385248"/>
+        <GradientStop Offset=".33" Color="#F31E302D"/>
+        <GradientStop Offset="1" Color="#F4121B21"/>
+      </LinearGradientBrush>
+    </Border.Background>
+    <StackPanel>
+      <Grid Margin="1,0,1,12">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="40"/>
+          <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Border Width="34" Height="34" HorizontalAlignment="Left" CornerRadius="9" ClipToBounds="True">
+          <Border.Background><ImageBrush ImageSource="pack://application:,,,/VelvetCast;component/artwork.jpg" Stretch="UniformToFill"/></Border.Background>
+        </Border>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="4,0,0,0">
+          <TextBlock Text="VelvetCast" FontWeight="SemiBold" FontSize="17"/>
+          <TextBlock x:Name="Connection" Foreground="{StaticResource Mint}" FontSize="11" Margin="0,1,0,0"/>
+        </StackPanel>
+      </Grid>
+      <Border Background="#503E6354" BorderBrush="#3E88AD9A" BorderThickness="1" CornerRadius="14" Padding="10,9">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="36"/>
+            <ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+          <Border Width="28" Height="28" CornerRadius="6" Background="#415F8272" HorizontalAlignment="Left"
+                  VerticalAlignment="Center">
+            <Image x:Name="Cover" Width="22" Height="22" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+          </Border>
+          <StackPanel Grid.Column="1">
+            <TextBlock x:Name="MediaTitle" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+            <TextBlock x:Name="MediaLine" Foreground="{StaticResource Muted}" FontSize="11" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+            <ProgressBar x:Name="Position" Height="3" Foreground="{StaticResource Mint}" Background="#2058A08A"
+                         BorderThickness="0" Margin="0,6,0,0"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+      <StackPanel x:Name="Actions" Margin="0,7,0,0" />
+      <StackPanel x:Name="IdEditor" Visibility="Collapsed" Margin="9,3,9,4">
+        <TextBlock x:Name="IdHint" TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,0,0,5"/>
+        <TextBox x:Name="IdInput" AutomationProperties.Name="Discord Application ID" MaxLength="20"
+                 Background="#FF1A2C29" Foreground="#FFF5FBF8" CaretBrush="White"
+                 BorderBrush="#FF75AA90" BorderThickness="1" Padding="8,5" FontSize="13"/>
+        <UniformGrid Columns="2">
+          <Button x:Name="SaveId" Style="{StaticResource Row}" Click="SaveApplicationId"/>
+          <Button x:Name="Portal" Style="{StaticResource Row}" Click="OpenPortal"/>
+        </UniformGrid>
+      </StackPanel>
+      <TextBlock x:Name="Notice" Visibility="Collapsed" Margin="9,5,9,1" Foreground="{StaticResource Mint}"
+                 FontSize="11" TextWrapping="Wrap"/>
+    </StackPanel>
+  </Border>
+</Window>

@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "VelvetCast · Browser media",
+  "version": "0.1.0",
+  "description": "Shares the current HTML media item with the local VelvetCast tray app.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAv+jWoeijF9c7gAdPQshgie6W7HtSeTEaLDQ8P6BH7A9hTlTq8JTRwoK49knY/RbKGXBYpkx/TKADHJc9OWHUMjqlnlMShGIqJ+BNjipojit3et1hdMVUsZ/jVTvjlz7hh+Zl2DOKXau//yIJriGvRT2bsdAfC8YeTny4gVSpbYiGVys5zCVDG7PbcoxGW9ieiFyFZPqKnqmdeJnvPSkgVXqK6YcqAnXISo5knaafwKKPP/wtHJbWRIBDVm44mAW+wZyP8KieEsLXHcQg9XgegfgdqAR4UUL78/A53+vCMbUjqVAyC4wbQYkK+RiN3m3GmzhkjOftN2tSbp3Nq2UzSwIDAQAB",
+  "incognito": "not_allowed",
+  "permissions": ["nativeMessaging"],
+  "background": { "service_worker": "bridge.js" },
+  "content_scripts": [{
+    "matches": ["http://*/*", "https://*/*"],
+    "all_frames": true,
+    "run_at": "document_idle",
+    "js": ["media.js"]
+  }]
+}

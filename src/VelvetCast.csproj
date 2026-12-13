@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <AssemblyName>VelvetCast</AssemblyName>
+    <RootNamespace>VelvetCast</RootNamespace>
+    <ApplicationIcon Condition="Exists('../assets/app.ico')">../assets/app.ico</ApplicationIcon>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="../assets/menu/*.png" Link="menu/%(Filename)%(Extension)" />
+    <Resource Include="../assets/artwork.jpg" Link="artwork.jpg" />
+  </ItemGroup>
+</Project>
