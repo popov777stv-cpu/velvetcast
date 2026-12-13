@@ -56,14 +56,18 @@ public partial class TrayMenu : Window
         Keyboard.Focus(power);
     }
 
-    internal void Update(Settings settings, NowPlaying? media, bool connected, string? notice)
+    internal void Update(Settings settings, NowPlaying? media, DiscordConnection connection, string? notice)
     {
         current = settings;
         Connection.Text = !current.Enabled ? T("Статус выключен", "Sharing off")
-            : !Settings.ValidId(current.ApplicationId) ? T("Укажите Discord Application ID", "Set a Discord Application ID")
-            : connected ? T("Подключено к Discord", "Connected to Discord")
-            : media is null ? T("Готово к воспроизведению", "Ready for playback")
-            : T("Ожидание Discord Desktop…", "Waiting for Discord desktop…");
+            : !Settings.ValidId(current.DiscordId) ? T("Требуется Discord Application ID", "Discord Application ID needed")
+            : connection switch
+            {
+                DiscordConnection.Connected => T("Подключено к Discord", "Connected to Discord"),
+                DiscordConnection.AppRejected => T("Discord отклонил активность", "Discord rejected the activity"),
+                DiscordConnection.AccessDenied => T("Windows не дала доступ к Discord", "Windows denied access to Discord"),
+                _ => T("Ожидание Discord Desktop…", "Waiting for Discord desktop…")
+            };
         MediaTitle.Text = media?.Title ?? T("Нет активного медиа", "Nothing playing");
         Cover.Source = settings.Artwork ? (ImageSource?)media?.LocalArtwork ?? (media?.Video == true ? videoIcon : musicIcon)
             : media?.Video == true ? videoIcon : musicIcon;
@@ -86,6 +90,7 @@ public partial class TrayMenu : Window
         Label(images, T("Обложки и превью", "Artwork and previews"), OnOff(settings.Artwork));
         Label(browser, T("Медиа из браузера", "Browser media"), OnOff(settings.Browser));
         Label(language, T("Язык", "Language"), russian ? "Русский" : "English");
+        applicationId.Visibility = Settings.BundledId is null ? Visibility.Visible : Visibility.Collapsed;
         Label(applicationId, "Discord Application ID", Settings.ValidId(settings.ApplicationId) ? "✓" : "");
         Label(browserSetup, T("Подключить расширение", "Connect browser extension"));
         Label(help, T("Инструкция", "Setup guide"));

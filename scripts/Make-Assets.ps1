@@ -48,13 +48,24 @@ $image = [Windows.Media.Imaging.BitmapFrame]::Create([uri](Join-Path $project 'a
 $size = [Math]::Min($image.PixelWidth, $image.PixelHeight)
 $crop = [Windows.Media.Imaging.CroppedBitmap]::new($image, [Windows.Int32Rect]::new(
     [int](($image.PixelWidth - $size) / 2), 0, $size, $size))
-$sizes = 16, 20, 24, 32, 40, 48, 64, 128, 256
+function New-SquareImage([int] $Pixels) {
+    $visual = [Windows.Media.DrawingVisual]::new()
+    [Windows.Media.RenderOptions]::SetBitmapScalingMode($visual, [Windows.Media.BitmapScalingMode]::Fant)
+    $context = $visual.RenderOpen()
+    $context.DrawImage($crop, [Windows.Rect]::new(0, 0, $Pixels, $Pixels))
+    $context.Close()
+    $bitmap = [Windows.Media.Imaging.RenderTargetBitmap]::new($Pixels, $Pixels, 96, 96, [Windows.Media.PixelFormats]::Pbgra32)
+    $bitmap.Render($visual)
+    return $bitmap
+}
+$header = [IO.File]::Create((Join-Path $project 'assets/tray-art.png'))
+try { Save-Png (New-SquareImage 136) $header } finally { $header.Dispose() }
+
+$sizes = 16, 20, 24, 28, 32, 36, 40, 48, 64, 128, 256
 $frames = foreach ($pixels in $sizes) {
-    $scale = $pixels / $size
-    $scaled = [Windows.Media.Imaging.TransformedBitmap]::new($crop, [Windows.Media.ScaleTransform]::new($scale, $scale))
     $stream = [IO.MemoryStream]::new()
     try {
-        Save-Png $scaled $stream
+        Save-Png (New-SquareImage $pixels) $stream
         [pscustomobject]@{ Size = $pixels; Bytes = $stream.ToArray() }
     } finally { $stream.Dispose() }
 }

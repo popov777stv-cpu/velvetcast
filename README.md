@@ -5,8 +5,8 @@
 ## Запуск
 
 1. Скачайте `VelvetCast-win-x64.zip` из [Releases](https://github.com/popov777stv-cpu/velvetcast/releases/latest), распакуйте всю папку и запустите `VelvetCast.exe`. Значок может быть скрыт под стрелкой **˄** рядом с часами.
-2. Если меню запрашивает Application ID, откройте [Discord Developer Portal](https://discord.com/developers/applications), нажмите **New Application**, задайте имя **VelvetCast**, затем скопируйте **Application ID** из **General Information**. Вставьте его в одноимённый пункт меню трея. Это идентификатор приложения, который можно публиковать. Токен аккаунта, бот и OAuth-авторизация для VelvetCast не нужны.
-3. Запустите Discord Desktop и включите показ текущей активности в настройках конфиденциальности активности Discord. Запустите музыку или видео.
+2. Откройте Discord Desktop и включите музыку или видео. VelvetCast автоматически выбирает активный плеер Windows. Активность появляется в профиле Discord, если в Discord разрешён показ активности.
+3. Для сборки без встроенного идентификатора откройте [Discord Developer Portal](https://discord.com/developers/applications), создайте приложение **VelvetCast**, затем скопируйте **Application ID** из **General Information** в одноимённый пункт меню трея. Токен аккаунта и Client Secret не нужны.
 
 В меню трея можно выключить статус, показ обложек или данные из браузера, сменить язык между русским и английским и закрыть приложение. При паузе, выключении статуса или выходе VelvetCast убирает свою карточку из Discord.
 
@@ -35,6 +35,8 @@ pwsh -NoProfile -File ./scripts/Build.ps1
 ```
 
 Архив и его SHA-256 сохраняются в `dist`. Пакет включает .NET Runtime. Для повторного создания ICO и PNG из оригиналов используется `scripts/Make-Assets.ps1` под Windows PowerShell.
+
+Для выпуска без ручной настройки передайте проектный Application ID сборке через `-DiscordApplicationId` в `Build.ps1` или свойство `VelvetCastDiscordApplicationId` в MSBuild. ID встраивается в EXE и используется автоматически.
 
 ## Источники
 

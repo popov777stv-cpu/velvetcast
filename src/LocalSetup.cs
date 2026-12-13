@@ -2,6 +2,8 @@ using System;
 using System.Buffers.Binary;
 using System.IO;
 using System.IO.Pipes;
+using System.Linq;
+using System.Reflection;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -12,6 +14,9 @@ namespace VelvetCast;
 internal sealed record Settings(string ApplicationId = "", bool Enabled = true, bool Artwork = true,
     bool Browser = true, bool Russian = true)
 {
+    internal static readonly string? BundledId = typeof(Settings).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+        .FirstOrDefault(attribute => attribute.Key == "DiscordApplicationId" && ValidId(attribute.Value))?.Value;
+    internal string DiscordId => BundledId ?? ApplicationId;
     internal static readonly string Folder = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VelvetCast");
     private static string FilePath => Path.Combine(Folder, "settings.json");
@@ -106,7 +111,13 @@ internal static class BrowserBridge
                 var message = JsonSerializer.Deserialize<BrowserMessage>(payload, Wire.Json);
                 if (message is not null) store.Update(message);
             }
-            catch (Exception error) when (error is IOException or JsonException or OperationCanceledException) { }
+            catch (IOException) when (stop.IsCancellationRequested) { return; }
+            catch (IOException)
+            {
+                try { await Task.Delay(150, stop).ConfigureAwait(false); }
+                catch (OperationCanceledException) { return; }
+            }
+            catch (Exception error) when (error is JsonException or OperationCanceledException) { }
         }
     }
 

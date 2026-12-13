@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -39,14 +40,24 @@ internal sealed class TrayApplication : IDisposable
     private readonly SemaphoreSlim update = new(1, 1);
     private TrayMenu? menu;
     private NowPlaying? media;
-    private bool connected;
     private string? notice;
     private Settings settings = Settings.Load();
 
     public TrayApplication(Application application)
     {
         this.application = application;
-        artworkIcon = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath!);
+        var iconResource = Application.GetResourceStream(new Uri(
+            "pack://application:,,,/VelvetCast;component/app.ico"));
+        if (iconResource is not null)
+        {
+            using var source = iconResource.Stream;
+            using var buffer = new MemoryStream();
+            source.CopyTo(buffer);
+            buffer.Position = 0;
+            int size = GetSystemMetricsForDpi(49, GetDpiForSystem());
+            using var native = new System.Drawing.Icon(buffer, size, size);
+            artworkIcon = (System.Drawing.Icon)native.Clone();
+        }
         icon = new Forms.NotifyIcon { Icon = artworkIcon ?? System.Drawing.SystemIcons.Application,
             Text = "VelvetCast", Visible = true };
         icon.MouseClick += (_, click) =>
@@ -63,7 +74,7 @@ internal sealed class TrayApplication : IDisposable
     {
         if (menu?.IsVisible == true) return;
         menu ??= new TrayMenu(Change, RegisterBrowser, () => _ = ExitAsync());
-        menu.Update(settings, media, connected, notice);
+        menu.Update(settings, media, discord.Connection, notice);
         menu.Open();
     }
 
@@ -76,7 +87,7 @@ internal sealed class TrayApplication : IDisposable
         {
             notice = settings.Russian ? "Не удалось сохранить настройки" : "Couldn't save settings";
         }
-        menu?.Update(settings, media, connected, notice);
+        menu?.Update(settings, settings.Enabled ? media : null, discord.Connection, notice);
         _ = RefreshAsync();
     }
 
@@ -95,7 +106,7 @@ internal sealed class TrayApplication : IDisposable
         {
             notice = settings.Russian ? "Не удалось подключить расширение" : "Couldn't register the extension";
         }
-        menu?.Update(settings, media, connected, notice);
+        menu?.Update(settings, media, discord.Connection, notice);
     }
 
     private async Task RefreshAsync()
@@ -109,8 +120,8 @@ internal sealed class TrayApplication : IDisposable
                 : null;
             if (snapshot != settings) return;
             media = item;
-            connected = await discord.UpdateAsync(snapshot.ApplicationId, item, snapshot.Artwork);
-            menu?.Update(settings, settings.Enabled ? media : null, connected, notice);
+            await discord.UpdateAsync(snapshot.Enabled ? snapshot.DiscordId : "", item, snapshot.Artwork);
+            menu?.Update(settings, settings.Enabled ? media : null, discord.Connection, notice);
         }
         finally { update.Release(); }
     }
@@ -135,4 +146,10 @@ internal sealed class TrayApplication : IDisposable
         artworkIcon?.Dispose();
         update.Dispose();
     }
+
+    [DllImport("user32.dll")]
+    private static extern uint GetDpiForSystem();
+
+    [DllImport("user32.dll")]
+    private static extern int GetSystemMetricsForDpi(int index, uint dpi);
 }

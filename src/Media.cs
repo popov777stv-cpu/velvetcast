@@ -74,7 +74,9 @@ internal sealed class WindowsMedia
     private BitmapImage? localArtwork;
     private TimeSpan lastPosition;
     private DateTimeOffset lastPositionAt;
+    private double lastRate;
     private string? timelineKey;
+    private GlobalSystemMediaTransportControlsSession? lastTimelineSession;
 
     public async Task<NowPlaying?> GetAsync(bool allowBrowser, bool showArtwork)
     {
@@ -82,7 +84,7 @@ internal sealed class WindowsMedia
         {
             manager ??= await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
             var preferred = manager.GetCurrentSession();
-            var candidates = manager.GetSessions().OrderByDescending(s => s == preferred);
+            var candidates = manager.GetSessions().OrderByDescending(s => Equals(s, preferred));
             foreach (var session in candidates)
             {
                 try
@@ -105,18 +107,20 @@ internal sealed class WindowsMedia
                     var timeline = session.GetTimelineProperties();
                     var now = DateTimeOffset.UtcNow;
                     var rate = playing.PlaybackRate is > 0 and <= 16 ? playing.PlaybackRate.Value : 1;
-                    DateTimeOffset updated = timeline.LastUpdatedTime;
-                    if (updated == default || updated > now)
+                    if (timelineKey != key || !Equals(lastTimelineSession, session) ||
+                        lastPosition != timeline.Position || lastRate != rate)
                     {
-                        if (timelineKey != key || lastPosition != timeline.Position)
-                            lastPositionAt = now;
-                        updated = lastPositionAt;
+                        DateTimeOffset updated = timeline.LastUpdatedTime;
+                        lastPositionAt = updated == default || updated > now ||
+                            (timelineKey != key && now - updated > TimeSpan.FromSeconds(10)) ? now : updated;
                     }
                     timelineKey = key;
+                    lastTimelineSession = session;
                     lastPosition = timeline.Position;
+                    lastRate = rate;
                     double position = (timeline.Position - timeline.StartTime).TotalSeconds;
                     double duration = Math.Max(0, (timeline.EndTime - timeline.StartTime).TotalSeconds);
-                    position = Math.Max(0, position + Math.Max(0, (now - updated).TotalSeconds) * rate);
+                    position = Math.Max(0, position + Math.Max(0, (now - lastPositionAt).TotalSeconds) * rate);
                     if (duration > 0) position = Math.Min(position, duration);
                     bool video = info.PlaybackType == MediaPlaybackType.Video ||
                         (info.PlaybackType is null or MediaPlaybackType.Unknown && IsBrowser(source) &&

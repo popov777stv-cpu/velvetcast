@@ -9,10 +9,14 @@
     <AssemblyName>VelvetCast</AssemblyName>
     <RootNamespace>VelvetCast</RootNamespace>
     <ApplicationIcon Condition="Exists('../assets/app.ico')">../assets/app.ico</ApplicationIcon>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
   </PropertyGroup>
+  <ItemGroup Condition="'$(VelvetCastDiscordApplicationId)' != ''">
+    <AssemblyMetadata Include="DiscordApplicationId" Value="$(VelvetCastDiscordApplicationId)" />
+  </ItemGroup>
   <ItemGroup>
     <Resource Include="../assets/menu/*.png" Link="menu/%(Filename)%(Extension)" />
-    <Resource Include="../assets/artwork.jpg" Link="artwork.jpg" />
+    <Resource Include="../assets/app.ico" Link="app.ico" />
+    <Resource Include="../assets/tray-art.png" Link="tray-art.png" />
   </ItemGroup>
 </Project>
